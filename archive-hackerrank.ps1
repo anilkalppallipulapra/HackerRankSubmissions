@@ -15,14 +15,14 @@ if (-not $latestFile) {
 $track = $latestFile.Directory.Name
 
 $trackMap = @{
-    "algorithms" = "Algorithms"
-    "data-structures" = "Data Structures"
-    "sql" = "SQL"
-    "mathematics" = "Mathematics"
-    "artificial-intelligence" = "Artificial Intelligence"
-    "distributed-systems" = "Distributed Systems"
-    "security" = "Security"
-    "tutorials" = "Tutorials"
+    "algorithms"             = "Algorithms"
+    "data-structures"        = "Data Structures"
+    "sql"                    = "SQL"
+    "mathematics"            = "Mathematics"
+    "artificial-intelligence"= "Artificial Intelligence"
+    "distributed-systems"    = "Distributed Systems"
+    "security"               = "Security"
+    "tutorials"              = "Tutorials"
 }
 
 if ($trackMap.ContainsKey($track)) {
@@ -61,17 +61,41 @@ Write-Host "->"
 Write-Host $targetFolder
 Write-Host ""
 
-$commitMessage = Read-Host "Commit message"
+# Generate default commit message from filename
+$problemName = $latestFile.BaseName
 
-if ([string]::IsNullOrWhiteSpace($commitMessage)) {
-    $commitMessage = "Add $($latestFile.BaseName)"
+# Remove common language suffixes
+$problemName = $problemName `
+    -replace '-python3$','' `
+    -replace '-python$','' `
+    -replace '-java$','' `
+    -replace '-cpp$','' `
+    -replace '-c$','' `
+    -replace '-javascript$',''
+
+# Convert kebab-case to title case
+$prettyName = ($problemName -split '-') | ForEach-Object {
+    if ($_.Length -gt 0) {
+        $_.Substring(0,1).ToUpper() + $_.Substring(1)
+    }
+}
+
+$defaultMessage = ($prettyName -join ' ')
+
+$userMessage = Read-Host "Commit message [$defaultMessage]"
+
+if ([string]::IsNullOrWhiteSpace($userMessage)) {
+    $commitMessage = $defaultMessage
+}
+else {
+    $commitMessage = $userMessage
 }
 
 Set-Location $repoRoot
 
 git add .
 
-git diff --cached --quiet
+gitached --quiet
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "Nothing new to commit."
