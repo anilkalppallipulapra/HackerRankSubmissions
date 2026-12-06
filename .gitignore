@@ -1,0 +1,5 @@
+# Local VS Code automation
+.vscode/
+
+# Local archive script
+archive-hackerrank.ps1
